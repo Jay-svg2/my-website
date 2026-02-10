@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine 💘</title>
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+
+/* BODY & BACKGROUND */
+body {
+  font-family: Arial, sans-serif;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+  position: relative;
+}
+
+/* FLOATING HEARTS BACKGROUND */
+.heart-bg {
+  position: absolute;
+  color: rgba(255,77,109,0.7);
+  font-size: 20px;
+  pointer-events: none;
+  animation-name: floatHearts;
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
+@keyframes floatHearts {
+  0% { transform: translateY(100vh) translateX(0) rotate(0deg); opacity: 0; }
+  20% { opacity: 1; }
+  50% { transform: translateY(50vh) translateX(50px) rotate(180deg); }
+  80% { opacity: 1; }
+  100% { transform: translateY(-20vh) translateX(100px) rotate(360deg); opacity: 0; }
+}
+
+/* ENVELOPE SCREEN */
+#envelopeScreen {
+  position: fixed; inset:0;
+  background: linear-gradient(135deg, #ffb6c1, #ffd1dc);
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  z-index: 10;
+}
+.envelope {
+  width: 260px; height: 170px;
+  background: #fff0f5;
+  position: relative;
+  border-radius:14px;
+  cursor:pointer;
+  box-shadow: 0 25px 45px rgba(0,0,0,0.25);
+  overflow:hidden;
+}
+.env-back { position:absolute; inset:0; background: linear-gradient(135deg,#ffd1dc,#ffb6c1); }
+.paper {
+  position: absolute;
+  bottom: -170px;
+  left:50%;
+  transform: translateX(-50%);
+  width:92%; height:130px;
+  background:white; border-radius:12px;
+  transition: bottom 5s ease;
+  display:flex; justify-content:center; align-items:center;
+}
+.paper-text { color:#ff4d6d; font-size:1.2rem; opacity:0; transition:opacity 2s ease; }
+.paper.showText .paper-text { opacity:1; }
+.env-flap {
+  position:absolute; top:0; width:0; height:0;
+  border-left:130px solid transparent;
+  border-right:130px solid transparent;
+  border-top:85px solid #ff6f91;
+  transform-origin:top;
+  transition:transform 5s ease;
+}
+.envelope.open .env-flap { transform: rotateX(180deg); }
+.envelope.open .paper { bottom:25px; }
+.open-text { margin-top:25px; font-size:1.3rem; color:white; animation:pulse 1.5s infinite; }
+@keyframes pulse { 0%{transform:scale(1);} 50%{transform:scale(1.08);} 100%{transform:scale(1);} }
+
+/* 🐼 PANDA IN LETTER */
+.letter-panda {
+  width:85px;
+  position:absolute;
+  left:50%;
+  bottom:-80px; /* start below the paper */
+  transform: translateX(-50%) scale(0.8);
+  opacity:0;
+  pointer-events:none;
+  z-index:1;
+}
+.paper.showText .letter-panda {
+  opacity:1;
+  animation: pandaClingBounce 1.6s ease-out forwards;
+}
+@keyframes pandaClingBounce {
+  0% { bottom:-80px; transform:translateX(-50%) scale(0.8); }
+  60% { bottom:-45px; transform:translateX(-50%) scale(1.05); }
+  80% { bottom:-62px; transform:translateX(-50%) scale(0.98); }
+  100% { bottom:-55px; transform:translateX(-50%) scale(1); }
+}
+
+/* GALLERY */
+#galleryScreen {
+  display:none;
+  position: fixed; inset:0;
+  padding:30px;
+  flex-direction: column;
+  align-items: center;
+}
+.gallery-content { flex:1; display:flex; justify-content:center; align-items:center; width:100%; max-width:900px; position:relative; }
+.grid {
+  display:grid;
+  grid-template-columns: repeat(3,1fr);
+  gap:25px;
+  width:100%;
+  justify-items:center;
+}
+.polaroid {
+  background:white;
+  padding:12px 12px 34px;
+  border-radius:18px;
+  width:100%;
+  max-width:260px;
+  box-shadow:0 20px 35px rgba(0,0,0,0.25);
+  position:relative;
+  overflow:hidden;
+  opacity:0; transform:translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.polaroid.visible { opacity:1; transform:translateY(0);}
+.polaroid .photo { width:100%; height:340px; border-radius:14px; overflow:hidden; }
+.polaroid img { width:100%; height:100%; object-fit:cover; display:block; border-radius:12px; }
+
+/* PANDA CLINGING IN GALLERY */
+#panda {
+  position:absolute;
+  width:80px;
+  transform-origin: bottom center;
+  display:none;
+  transition: transform 1s ease;
+}
+
+/* NEXT BUTTON */
+.next-btn {
+  margin-top:20px;
+  background:#ff4d6d;
+  border:none;
+  color:white;
+  font-weight:bold;
+  font-size:1.2rem;
+  padding:10px 30px;
+  border-radius:40px;
+  cursor:pointer;
+  align-self:flex-start;
+}
+
+/* MESSAGE SCREEN */
+#messageScreen {
+  display:none;
+  padding:20px;
+  max-width:600px;
+  background:white;
+  border-radius:20px;
+  box-shadow:0 15px 35px rgba(0,0,0,0.25);
+  color:#ff4d6d;
+  font-size:1.3rem;
+  line-height:1.5;
+  text-align:center;
+}
+#messageScreen button {
+  background:#ff4d6d; color:white; border:none; padding:12px 30px; border-radius:30px; font-size:1.2rem; cursor:pointer;
+  margin-top:15px;
+}
+
+/* VALENTINE QUESTION */
+#mainContent { display:none; text-align:center; }
+h1,h2{ color:white;}
+h1{ font-size:3rem;}
+h2{ font-weight:normal;margin-bottom:30px;}
+.buttons{
+  position: relative;
+  width: 100%;
+  max-width:300px;
+  margin: 0 auto;
+  display:flex;
+  justify-content:center;
+  gap:20px;
+}
+button{
+  font-size:1.2rem;
+  padding:12px 25px;
+  border:none;
+  border-radius:30px;
+  cursor:pointer;
+}
+
+/* YES & NO BUTTONS */
+#yes{background:#ff4d6d;color:white;}
+#no{background:white;color:#ff4d6d;}
+
+/* MESSAGE AFTER YES */
+#message{display:none;font-size:2rem;color:white; margin-top:20px;}
+
+/* 🌷 TULIP */
+.tulip{
+  position:absolute;
+  right:50px;
+  bottom:20px;
+  transform-origin:bottom center;
+  animation:sway 6s ease-in-out infinite;
+}
+@keyframes sway{
+  0%,100%{transform:rotate(0deg);}
+  50%{transform:rotate(2deg);}
+}
+.stem{
+  width:12px;
+  height:180px;
+  background:#2e8b57;
+  margin:0 auto;
+  transform:scaleY(0);
+  transform-origin:bottom;
+  animation:stemGrow 4s ease-out forwards;
+}
+@keyframes stemGrow{ to{transform:scaleY(1);} }
+.leaf{
+  position:absolute;
+  width:70px;
+  height:30px;
+  background:#3cb371;
+  border-radius:50%;
+  top:100px;
+  opacity:0;
+  transform:scale(0);
+  animation:leafGrow 2s ease-out forwards;
+  animation-delay:3s;
+}
+.leaf.left{ left:-60px; rotate:-25deg; }
+.leaf.right{ right:-60px; rotate:25deg; }
+@keyframes leafGrow{ to{opacity:1; transform:scale(1);} }
+.flower{
+  position:absolute;
+  top:-100px;
+  left:50%;
+  transform:translateX(-50%);
+  width:100px;
+  height:120px;
+}
+.petal{
+  position:absolute;
+  width:70px;
+  height:110px;
+  background:linear-gradient(#ff6fae,#ff9acb);
+  border-radius:50%;
+  top:10px;
+  left:15px;
+  transform-origin:bottom center;
+  transform:scaleY(0);
+  animation:petalOpen 2s ease-out forwards;
+}
+.petal.center{ animation-delay:5s; }
+.petal.left{ left:-10px; rotate:-25deg; animation-delay:5.7s; }
+.petal.right{ left:40px; rotate:25deg; animation-delay:6.4s; }
+@keyframes petalOpen{ to{transform:scaleY(1);} }
+
+</style>
+</head>
+<body>
+
+<!-- FLOATING HEARTS -->
+<div id="heartsContainer"></div>
+
+<!-- TULIP ON RIGHT SIDE -->
+<div class="tulip">
+  <div class="stem">
+    <div class="leaf left"></div>
+    <div class="leaf right"></div>
+  </div>
+  <div class="flower">
+    <div class="petal center"></div>
+    <div class="petal left"></div>
+    <div class="petal right"></div>
+  </div>
+</div>
+
+<!-- ENVELOPE -->
+<div id="envelopeScreen">
+  <div class="envelope" onclick="openEnvelope()">
+    <div class="env-back"></div>
+    <div class="paper" id="paper">
+      <div class="paper-text">This is for you 💖</div>
+      <!-- Panda clinging to the letter -->
+      <img src="pandawaving.gif" class="letter-panda" alt="Panda">
+    </div>
+    <div class="env-flap"></div>
+  </div>
+  <div class="open-text">Tap to open 💌</div>
+</div>
+
+<!-- GALLERY -->
+<div id="galleryScreen">
+  <div class="gallery-content">
+    <div class="grid" id="galleryGrid"></div>
+    <img id="panda" src="panda.gif" alt="Cute Panda" />
+  </div>
+  <button class="next-btn" onclick="nextGallery()">Next 💕</button>
+</div>
+
+<!-- MESSAGE -->
+<div id="messageScreen">
+  <p>Dear Mommy,</p>
+  <p>This little gallery is just a glimpse of all the love and memories we've shared. There’s a picture of just you without me, but I still want to include it because you look beautiful. These are not only our memories but also your own memories alone. You mean the world to me! 💖</p>
+  <p>I know you might be a little upset because it took me so long to do this, and I know you’ve been waiting for it… wahhh! This is the project I’ve been talking about. I love you! 💖</p>
+  <p>Will you be my Valentine?</p>
+  <button onclick="goToValentine()">Continue 💕</button>
+</div>
+
+<!-- VALENTINE -->
+<div id="mainContent">
+  <h1 id="valText">Can you be my Valentine? 💘</h1>
+  <div class="buttons" id="btnContainer">
+    <button id="yes" onclick="yesClicked()">Yes 💖</button>
+    <button id="no" onmouseover="runAway()">No 😢</button>
+  </div>
+  <div id="message">Yayyy! 💐💖<br>I’m so happy you said yes, Mommyyyy 🥰<br>Happy Valentine’s 💘</div>
+</div>
+
+<script>
+// IMAGE DATA
+const images = ["1.jpg","2.jpg","3.jpg","4.jpg","5.jpg","6.jpg"];
+let page = 0;
+
+const envelopeScreen = document.getElementById("envelopeScreen");
+const paper = document.getElementById("paper");
+const galleryScreen = document.getElementById("galleryScreen");
+const galleryGrid = document.getElementById("galleryGrid");
+const mainContent = document.getElementById("mainContent");
+const panda = document.getElementById("panda");
+
+// OPEN ENVELOPE
+function openEnvelope(){
+  document.querySelector(".envelope").classList.add("open");
+  setTimeout(()=> paper.classList.add("showText"), 2500);
+  setTimeout(()=>{
+    envelopeScreen.style.display="none";
+    galleryScreen.style.display="flex";
+    loadGallery();
+  },5000);
+}
+
+// LOAD GALLERY
+function loadGallery(){
+  galleryGrid.innerHTML="";
+  const start = page*3;
+  const end = start+3;
+  const currentImages = images.slice(start,end);
+  currentImages.forEach((img,i)=>{
+    const polaroid = document.createElement("div");
+    polaroid.className="polaroid";
+    polaroid.innerHTML=`<div class="photo"><img src="${img}" alt="Valentine photo"/></div>`;
+    galleryGrid.appendChild(polaroid);
+    setTimeout(()=> polaroid.classList.add("visible"), i*400);
+  });
+
+  // SHOW PANDA ONLY NEXT TO 5TH IMAGE
+  const polaroids = galleryGrid.querySelectorAll(".polaroid");
+  const fifthIndex = images.indexOf("5.jpg") - start;
+  if(fifthIndex >=0 && fifthIndex < currentImages.length){
+    panda.style.display="block";
+    panda.style.left = (polaroids[fifthIndex].offsetLeft + polaroids[fifthIndex].offsetWidth - 50) + "px";
+    panda.style.top = (polaroids[fifthIndex].offsetTop + polaroids[fifthIndex].offsetHeight - 60) + "px";
+  } else {
+    panda.style.display="none";
+  }
+}
+
+// NEXT GALLERY
+function nextGallery(){
+  page++;
+  if(page*3 >= images.length){
+    galleryScreen.style.display="none";
+    document.getElementById("messageScreen").style.display="block";
+  } else {
+    loadGallery();
+  }
+}
+
+// GO TO VALENTINE
+function goToValentine(){
+  document.getElementById("messageScreen").style.display="none";
+  mainContent.style.display="block";
+}
+
+// NO BUTTON RUNAWAY
+const noButton = document.getElementById("no");
+const container = document.getElementById("btnContainer");
+function runAway(){
+  const c = container.getBoundingClientRect();
+  noButton.style.position = "absolute";
+  noButton.style.left = Math.random()*(c.width-80)+"px";
+  noButton.style.top = Math.random()*(c.height-40)+"px";
+}
+
+// YES CLICKED
+function yesClicked(){
+  document.getElementById("valText").style.display="none";
+  document.getElementById("btnContainer").style.display="none";
+  document.getElementById("message").style.display="block";
+}
+
+// FLOATING HEARTS
+const heartsContainer = document.getElementById("heartsContainer");
+for(let i=0;i<20;i++){
+  const heart=document.createElement("div");
+  heart.className="heart-bg";
+  heart.textContent="💖";
+  heart.style.left=Math.random()*100+"%";
+  heart.style.fontSize=12+Math.random()*28+"px";
+  heart.style.animationDuration=(6+Math.random()*10)+"s";
+  heart.style.animationDelay=Math.random()*5+"s";
+  heartsContainer.appendChild(heart);
+}
+</script>
+</body>
+</html>
